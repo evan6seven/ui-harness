@@ -38,7 +38,7 @@ func main() {
 	case "__mac-tools-stdio":
 		os.Exit(computeruse.RunRelay(args[1:]))
 	case "mcp":
-		os.Exit(mcpserver.Run(version.Version, computerCommand))
+		os.Exit(mcpserver.Run(version.Version, computerCommand, args[1:]...))
 	}
 	os.Exit(cli.Main(args))
 }

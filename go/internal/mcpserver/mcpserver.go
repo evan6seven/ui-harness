@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"image/png"
 	"io"
@@ -340,11 +341,22 @@ func newServer(version string) *mcp.Server {
 	return s
 }
 
-// Run serves MCP on stdin/stdout until the client disconnects.
-func Run(version, computerCommand string) int {
+// Run serves MCP on stdin/stdout (default) or over Streamable HTTP with OAuth
+// 2.1 OIDC authentication when --http (or UI_HARNESS_HTTP_ADDR) is set.
+func Run(version, computerCommand string, args ...string) int {
+	httpMode, httpCfg, err := parseMCPFlags(args)
+	if err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
+		_, _ = fmt.Fprintln(os.Stderr, "ui-harness mcp:", err)
+		return 2
+	}
 	out := os.Stdout
-	// Anything else that prints (daemon setup guidance) goes to stderr.
-	os.Stdout = os.Stderr
+	if !httpMode {
+		// Anything else that prints (daemon setup guidance) goes to stderr so stdio JSON-RPC stays clean.
+		os.Stdout = os.Stderr
+	}
 	helpers.UseSessionAgent() // each MCP session is one worker, with its own tabs
 	defer func() {
 		// A helper joined to another process's lease leaves it to that process.
@@ -373,6 +385,13 @@ func Run(version, computerCommand string) int {
 		if err != nil {
 			_, _ = fmt.Fprintln(os.Stderr, "ui-harness mcp: desktop tools unavailable:", err)
 		}
+	}
+	if httpMode {
+		if err := runHTTP(ctx, server, httpCfg); err != nil {
+			_, _ = fmt.Fprintln(os.Stderr, "ui-harness mcp:", err)
+			return 1
+		}
+		return 0
 	}
 	if err := server.Run(ctx, &mcp.IOTransport{Reader: os.Stdin, Writer: out}); err != nil {
 		_, _ = fmt.Fprintln(os.Stderr, "ui-harness mcp:", err)
