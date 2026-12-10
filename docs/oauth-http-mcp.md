@@ -32,7 +32,9 @@ ui-harness mcp \
   --oidc-client-file ~/.config/ui-harness/oauth/oidc-client.json \
   --owner-subject-file ~/.config/ui-harness/oauth/owner-subject \
   --state-dir ~/.config/ui-harness/oauth \
+  --allowed-redirect-uri 'https://chatgpt.com/connector_platform_oauth_redirect' \
   --allowed-redirect-uri 'https://chatgpt.com/connector/oauth/*' \
+  --allowed-cimd-url 'https://chatgpt.com/oauth/client.json' \
   --allowed-cimd-url 'https://chatgpt.com/oauth/*/client.json'
 ```
 
