@@ -41,3 +41,15 @@ ui-harness mcp \
 Every flag also reads a matching `UI_HARNESS_*` environment variable (run `ui-harness mcp --help` for the full list).
 
 3. Expose `127.0.0.1:8790` over HTTPS at `--public-url` (for example via a dedicated Tailscale Funnel sidecar), then add `https://<your-host>/mcp` in ChatGPT (OAuth authentication, leaving client ID/secret blank).
+
+## Optional: macOS System Password Prompts (Keychain)
+
+To let remote MCP clients unlock Apple Passwords or macOS authentication sheets without ever seeing your Mac login password:
+
+1. Store the password in your macOS Login Keychain:
+   ```sh
+   security add-generic-password -U -a "$USER" -s "ui-harness-system-password" -w -T /usr/bin/security
+   ```
+2. Set `UI_HARNESS_SYSTEM_PASSWORD_KEYCHAIN=ui-harness-system-password` in the MCP host environment (not in the agent workspace `.env`).
+
+When enabled alongside `BH_COMPUTER_USE_COMMAND`, `ui-harness` registers `computer_fill_system_password`, which verifies the target is an allowlisted macOS auth/password app (and requires an `AXSecureTextField` for Chrome), reads the password directly from Keychain on the host, pastes it via `sensitive=true` transient pasteboard, and submits it without exposing the secret to the model.

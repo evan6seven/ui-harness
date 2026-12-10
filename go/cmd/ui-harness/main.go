@@ -15,9 +15,10 @@ import (
 )
 
 func main() {
-	// Only the MCP host may configure an executable. The agent workspace's
-	// .env is editable by browser agents.
+	// Only the MCP host may configure an executable or system password Keychain item.
+	// The agent workspace's .env is editable by browser agents.
 	computerCommand := os.Getenv(computeruse.CommandEnv)
+	systemPassword := computeruse.SystemPasswordConfigFromEnv()
 	paths.LoadEnv()
 	if n := os.Getenv("BU_NAME"); n != "" {
 		if err := ipc.Check(n); err != nil {
@@ -38,7 +39,7 @@ func main() {
 	case "__mac-tools-stdio":
 		os.Exit(computeruse.RunRelay(args[1:]))
 	case "mcp":
-		os.Exit(mcpserver.Run(version.Version, computerCommand, args[1:]...))
+		os.Exit(mcpserver.Run(version.Version, computerCommand, systemPassword, args[1:]...))
 	}
 	os.Exit(cli.Main(args))
 }

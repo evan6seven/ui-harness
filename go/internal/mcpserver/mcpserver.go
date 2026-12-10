@@ -343,7 +343,7 @@ func newServer(version string) *mcp.Server {
 
 // Run serves MCP on stdin/stdout (default) or over Streamable HTTP with OAuth
 // 2.1 OIDC authentication when --http (or UI_HARNESS_HTTP_ADDR) is set.
-func Run(version, computerCommand string, args ...string) int {
+func Run(version, computerCommand string, sysPassword computeruse.SystemPasswordConfig, args ...string) int {
 	httpMode, httpCfg, err := parseMCPFlags(args)
 	if err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -378,6 +378,7 @@ func Run(version, computerCommand string, args ...string) int {
 				_ = backend.Close()
 			} else {
 				defer func() { _ = backend.Close() }()
+				backend.RegisterSystemPasswordTool(server, desktopGate, sysPassword)
 				session.SetComputerUse(true)
 			}
 		}
