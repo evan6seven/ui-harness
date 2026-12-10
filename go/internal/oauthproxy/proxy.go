@@ -441,7 +441,10 @@ var consentTmpl = template.Must(template.New("consent").Parse(`<!doctype html>
 func setConsentHeaders(w http.ResponseWriter) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Frame-Options", "DENY")
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")
+	// Omit form-action: Chromium enforces form-action on 302 redirect targets
+	// of form submissions, which blocks redirecting to the upstream OIDC
+	// provider (on approve) or the OAuth client redirect_uri (on deny).
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'")
 }
 
 func (p *Proxy) handleConsentGet(w http.ResponseWriter, r *http.Request) {

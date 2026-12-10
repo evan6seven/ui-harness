@@ -561,6 +561,9 @@ func runAuthorizeRedirect(t *testing.T, client *http.Client, origin string, q ur
 	if cResp.StatusCode != http.StatusOK {
 		t.Fatalf("/consent GET status %d", cResp.StatusCode)
 	}
+	if strings.Contains(cResp.Header.Get("Content-Security-Policy"), "form-action") {
+		t.Fatalf("consent CSP must not set form-action (breaks cross-origin OAuth redirects in Chromium): %q", cResp.Header.Get("Content-Security-Policy"))
+	}
 	txnID := extractInput(t, buf.String(), "txn_id")
 	csrf := extractInput(t, buf.String(), "csrf_token")
 
