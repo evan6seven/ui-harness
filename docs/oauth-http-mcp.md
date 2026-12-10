@@ -48,7 +48,7 @@ To let remote MCP clients unlock Apple Passwords or macOS authentication sheets 
 
 1. Store the password in your macOS Login Keychain:
    ```sh
-   security add-generic-password -U -a "$USER" -s "ui-harness-system-password" -w -T /usr/bin/security
+   security add-generic-password -U -a "$USER" -s "ui-harness-system-password" -T /usr/bin/security -w
    ```
 2. Set `UI_HARNESS_SYSTEM_PASSWORD_KEYCHAIN=ui-harness-system-password` in the MCP host environment (not in the agent workspace `.env`).
 
