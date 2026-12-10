@@ -46,9 +46,10 @@ Every flag also reads a matching `UI_HARNESS_*` environment variable (run `ui-ha
 
 To let remote MCP clients unlock Apple Passwords or macOS authentication sheets without ever seeing your Mac login password:
 
-1. Store the password in your macOS Login Keychain:
+1. Store the password in your macOS Login Keychain (delete any existing entry first if updating):
    ```sh
-   security add-generic-password -U -a "$USER" -s "ui-harness-system-password" -T /usr/bin/security -w
+   security delete-generic-password -a "$USER" -s "ui-harness-system-password" 2>/dev/null || true
+   security add-generic-password -a "$USER" -s "ui-harness-system-password" -T /usr/bin/security -w
    ```
 2. Set `UI_HARNESS_SYSTEM_PASSWORD_KEYCHAIN=ui-harness-system-password` in the MCP host environment (not in the agent workspace `.env`).
 
